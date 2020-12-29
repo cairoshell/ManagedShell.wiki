@@ -83,7 +83,7 @@ To set the tray host size, create a `TrayHostSizeData` struct and pass it to the
 // Create struct with size and position data about the tray host control
 TrayHostSizeData hostSize = new TrayHostSizeData
 {
-	edge = (int) NativeMethods.ABEdge.ABE_BOTTOM,
+	edge = NativeMethods.ABEdge.ABE_BOTTOM,
 	rc = new NativeMethods.Rect
 	{
 		Top = 0,
@@ -105,7 +105,7 @@ public override void SetPosition()
 	
 	notificationArea.SetTrayHostSizeData(new TrayHostSizeData
 	{
-		edge = (int) AppBarEdge,
+		edge = AppBarEdge,
 		rc = new NativeMethods.Rect
 		{
 			Top = (int) (Top * DpiScale),
@@ -120,31 +120,24 @@ public override void SetPosition()
 ## Notification Area Icon Interaction
 User interaction with notification area icons can be achieved by calling the appropriate methods on the `NotifyIcon` object from your notification area icon control.
 
-First, set up a helper method for getting the cursor position, as many notification area icons use this information:
-```C#
-private uint getMousePos()
-{
-	return ((uint)System.Windows.Forms.Cursor.Position.Y << 16) | (uint)System.Windows.Forms.Cursor.Position.X;
-}
-```
 Several mouse events should call corresponding methods on the `NotifyIcon` object, passing in the cursor position:
 ```C#
 private void NotifyIcon_OnMouseUp(object sender, MouseButtonEventArgs e)
 {
 	e.Handled = true;
-	notifyIcon.IconMouseClick(e.ChangedButton, getMousePos(), System.Windows.Forms.SystemInformation.DoubleClickTime);
+	notifyIcon.IconMouseClick(e.ChangedButton, MouseHelper.GetCursorPositionParam(), System.Windows.Forms.SystemInformation.DoubleClickTime);
 }
 
 private void NotifyIcon_OnMouseLeave(object sender, MouseEventArgs e)
 {
 	e.Handled = true;
-	notifyIcon.IconMouseLeave(getMousePos());
+	notifyIcon.IconMouseLeave(MouseHelper.GetCursorPositionParam());
 }
 
 private void NotifyIcon_OnMouseMove(object sender, MouseEventArgs e)
 {
 	e.Handled = true;
-	notifyIcon.IconMouseMove(getMousePos());
+	notifyIcon.IconMouseMove(MouseHelper.GetCursorPositionParam());
 }
 ```
 The `MouseEnter` event should additionally set the `NotifyIcon.Placement` property based on the notification area icon control's placement. Several notification area icons request the placement of the notification area icon control, and setting this on the `MouseEnter` event allows this information to be as accurate as possible once the icon is interacted with.
@@ -170,6 +163,6 @@ private void NotifyIcon_OnMouseEnter(object sender, MouseEventArgs e)
 		Right = (int)(sendingDecorator.ActualWidth * dpiScale)
 	};
 	
-	notifyIcon.IconMouseEnter(getMousePos());
+	notifyIcon.IconMouseEnter(MouseHelper.GetCursorPositionParam());
 }
 ```
