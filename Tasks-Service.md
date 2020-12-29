@@ -80,8 +80,5 @@ private void DoStuffToWindow(ApplicationWindow window)
 	
 	// Close window
 	window.Close();
-	
-	// Close window, and remove it from the window collection if invalid
-	window.CloseByTaskService();
 }
 ```
