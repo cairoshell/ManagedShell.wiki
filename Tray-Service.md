@@ -51,7 +51,7 @@ MyTrayUnpinnedItemsControl.ItemsSource = notificationArea.UnpinnedIcons;
 notificationArea.Dispose();
 ```
 
-## Pinned Icons
+## Pinned Notification Area Icons
 Pinned icons allow certain notification icons to be displayed separately in your UI. By default, if you use `ShellManager`, the Action Center (prior to Windows 10 only), Power, Network, and Volume icons will be included in this collection (the default pinned icons are defined in `NotificationArea.DEFAULT_PINNED`).
 
 ### Management
@@ -114,5 +114,62 @@ public override void SetPosition()
 			Right = (int) ((Left + Width) * DpiScale)
 		}
 	});
+}
+```
+
+## Notification Area Icon Interaction
+User interaction with notification area icons can be achieved by calling the appropriate methods on the `NotifyIcon` object from your notification area icon control.
+
+First, set up a helper method for getting the cursor position, as many notification area icons use this information:
+```C#
+private uint getMousePos()
+{
+	return ((uint)System.Windows.Forms.Cursor.Position.Y << 16) | (uint)System.Windows.Forms.Cursor.Position.X;
+}
+```
+Several mouse events should call corresponding methods on the `NotifyIcon` object, passing in the cursor position:
+```C#
+private void NotifyIcon_OnMouseUp(object sender, MouseButtonEventArgs e)
+{
+	e.Handled = true;
+	notifyIcon.IconMouseClick(e.ChangedButton, getMousePos(), System.Windows.Forms.SystemInformation.DoubleClickTime);
+}
+
+private void NotifyIcon_OnMouseLeave(object sender, MouseEventArgs e)
+{
+	e.Handled = true;
+	notifyIcon.IconMouseLeave(getMousePos());
+}
+
+private void NotifyIcon_OnMouseMove(object sender, MouseEventArgs e)
+{
+	e.Handled = true;
+	notifyIcon.IconMouseMove(getMousePos());
+}
+```
+The `MouseEnter` event should additionally set the `NotifyIcon.Placement` property based on the notification area icon control's placement. Several notification area icons request the placement of the notification area icon control, and setting this on the `MouseEnter` event allows this information to be as accurate as possible once the icon is interacted with.
+```C#
+// In this example, mouse events are being sent from a WPF Border, which contains an Image.
+// This allows for any margin around the icon image to respond to mouse events.
+// As such, we make the assumption that the sender is a Decorator.
+private void NotifyIcon_OnMouseEnter(object sender, MouseEventArgs e)
+{
+	e.Handled = true;
+	
+	// get icon position for Shell_NotifyIconGetRect
+	Decorator sendingDecorator = sender as Decorator;
+	Point location = sendingDecorator.PointToScreen(new Point(0, 0));
+	double dpiScale = PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice.M11;
+	
+	// set icon position for Shell_NotifyIconGetRect
+	notifyIcon.Placement = new NativeMethods.Rect
+	{
+		Top = (int)location.Y,
+		Left = (int)location.X,
+		Bottom = (int)(sendingDecorator.ActualHeight * dpiScale),
+		Right = (int)(sendingDecorator.ActualWidth * dpiScale)
+	};
+	
+	notifyIcon.IconMouseEnter(getMousePos());
 }
 ```
