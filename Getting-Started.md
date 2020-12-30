@@ -2,6 +2,7 @@ ManagedShell is available on the [NuGet Gallery](https://www.nuget.org/packages/
 
 ManagedShell consists of several different namespaces, each delivering specific shell functionality:
 - `ManagedShell` provides the `ShellConfig` and `ShellManager` classes, useful for managing the lifecycle of shell components.
+- `ManagedShell.AppBar` provides AppBar support for displaying toolbars at the edge of the screen.
 - `ManagedShell.Common` provides helper classes useful for shell replacements, and other shared classes used amongst ManagedShell components.
 - `ManagedShell.Interop` provides P/Invoke methods.
 - `ManagedShell.UWPInterop` provides methods useful for fetching and displaying UWP/WinRT app packages.
