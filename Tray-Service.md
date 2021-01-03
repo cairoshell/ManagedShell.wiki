@@ -59,14 +59,14 @@ To allow for your application to manage pinned icons, several methods are availa
 ```C#
 private void DoStuffToNotifyIcon(NotifyIcon icon)
 {
-	// Mark icon as pinned
-	icon.Pin();
-	
-	// Mark icon as pinned, at a specific index in the collection
-	icon.Pin(3);
-	
-	// Mark icon as unpinned
-	icon.Unpin();
+    // Mark icon as pinned
+    icon.Pin();
+    
+    // Mark icon as pinned, at a specific index in the collection
+    icon.Pin(3);
+    
+    // Mark icon as unpinned
+    icon.Unpin();
 }
 ```
 The `NotificationArea` object also can also be used to update pinned icons post-instantiation:
@@ -80,40 +80,57 @@ Many notification area icons request for the size and placement of the notificat
 
 To set the tray host size, create a `TrayHostSizeData` struct and pass it to the `NotificationArea.SetTrayHostSizeData` method:
 ```C#
-// Create struct with size and position data about the tray host control
-TrayHostSizeData hostSize = new TrayHostSizeData
+private void SetTrayHostSizeData()
 {
-	edge = NativeMethods.ABEdge.ABE_BOTTOM,
-	rc = new NativeMethods.Rect
-	{
-		Top = 0,
-		Left = 0,
-		Bottom = 0,
-		Right = 0
-	}
-};
-
-// Set the tray host size data.
-notificationArea.SetTrayHostSizeData(hostSize);
+    // Create struct with size and position data about the tray host control
+    TrayHostSizeData hostSize = new TrayHostSizeData
+    {
+        edge = NativeMethods.ABEdge.ABE_BOTTOM,
+        rc = new NativeMethods.Rect
+        {
+            Top = 0,
+            Left = 0,
+            Bottom = 0,
+            Right = 0
+        }
+    };
+    
+    // Set the tray host size data.
+    notificationArea.SetTrayHostSizeData(hostSize);
+}
 ```
 
-If you are using the `AppBarWindow` class, you can override the `SetPosition` method to automatically set this whenever the window's position or size change:
+If you are using the `AppBarWindow` class, you can override the `AfterAppBarPos` and `SetPosition` methods to automatically set this whenever the window's position or size change:
 ```C#
+private void SetTrayHostSizeData()
+{
+    // Create struct with size and position data about the tray host control
+    TrayHostSizeData hostSize = new TrayHostSizeData
+    {
+        edge = AppBarEdge,
+        rc = new NativeMethods.Rect
+        {
+            Top = (int)(Top * DpiScale),
+            Left = (int)(Left * DpiScale),
+            Bottom = (int)((Top + Height) * DpiScale),
+            Right = (int)((Left + Width) * DpiScale)
+        }
+    };
+    
+    // Set the tray host size data.
+    notificationArea.SetTrayHostSizeData(hostSize);
+}
+
+public override void AfterAppBarPos(bool isSameCoords, NativeMethods.Rect rect)
+{
+    base.AfterAppBarPos(isSameCoords, rect);
+    SetTrayHostSizeData();
+}
+
 public override void SetPosition()
 {
-	base.SetPosition();
-	
-	notificationArea.SetTrayHostSizeData(new TrayHostSizeData
-	{
-		edge = AppBarEdge,
-		rc = new NativeMethods.Rect
-		{
-			Top = (int) (Top * DpiScale),
-			Left = (int) (Left * DpiScale),
-			Bottom = (int) ((Top + Height) * DpiScale),
-			Right = (int) ((Left + Width) * DpiScale)
-		}
-	});
+    base.SetPosition();
+    SetTrayHostSizeData();
 }
 ```
 
@@ -124,20 +141,20 @@ Several mouse events should call corresponding methods on the `NotifyIcon` objec
 ```C#
 private void NotifyIcon_OnMouseUp(object sender, MouseButtonEventArgs e)
 {
-	e.Handled = true;
-	notifyIcon.IconMouseClick(e.ChangedButton, MouseHelper.GetCursorPositionParam(), System.Windows.Forms.SystemInformation.DoubleClickTime);
+    e.Handled = true;
+    notifyIcon.IconMouseClick(e.ChangedButton, MouseHelper.GetCursorPositionParam(), System.Windows.Forms.SystemInformation.DoubleClickTime);
 }
 
 private void NotifyIcon_OnMouseLeave(object sender, MouseEventArgs e)
 {
-	e.Handled = true;
-	notifyIcon.IconMouseLeave(MouseHelper.GetCursorPositionParam());
+    e.Handled = true;
+    notifyIcon.IconMouseLeave(MouseHelper.GetCursorPositionParam());
 }
 
 private void NotifyIcon_OnMouseMove(object sender, MouseEventArgs e)
 {
-	e.Handled = true;
-	notifyIcon.IconMouseMove(MouseHelper.GetCursorPositionParam());
+    e.Handled = true;
+    notifyIcon.IconMouseMove(MouseHelper.GetCursorPositionParam());
 }
 ```
 The `MouseEnter` event should additionally set the `NotifyIcon.Placement` property based on the notification area icon control's placement. Several notification area icons request the placement of the notification area icon control, and setting this on the `MouseEnter` event allows this information to be as accurate as possible once the icon is interacted with.
@@ -147,22 +164,22 @@ The `MouseEnter` event should additionally set the `NotifyIcon.Placement` proper
 // As such, we make the assumption that the sender is a Decorator.
 private void NotifyIcon_OnMouseEnter(object sender, MouseEventArgs e)
 {
-	e.Handled = true;
-	
-	// get icon position for Shell_NotifyIconGetRect
-	Decorator sendingDecorator = sender as Decorator;
-	Point location = sendingDecorator.PointToScreen(new Point(0, 0));
-	double dpiScale = PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice.M11;
-	
-	// set icon position for Shell_NotifyIconGetRect
-	notifyIcon.Placement = new NativeMethods.Rect
-	{
-		Top = (int)location.Y,
-		Left = (int)location.X,
-		Bottom = (int)(sendingDecorator.ActualHeight * dpiScale),
-		Right = (int)(sendingDecorator.ActualWidth * dpiScale)
-	};
-	
-	notifyIcon.IconMouseEnter(MouseHelper.GetCursorPositionParam());
+    e.Handled = true;
+    
+    // get icon position for Shell_NotifyIconGetRect
+    Decorator sendingDecorator = sender as Decorator;
+    Point location = sendingDecorator.PointToScreen(new Point(0, 0));
+    double dpiScale = PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice.M11;
+    
+    // set icon position for Shell_NotifyIconGetRect
+    notifyIcon.Placement = new NativeMethods.Rect
+    {
+        Top = (int)location.Y,
+        Left = (int)location.X,
+        Bottom = (int)(sendingDecorator.ActualHeight * dpiScale),
+        Right = (int)(sendingDecorator.ActualWidth * dpiScale)
+    };
+    
+    notifyIcon.IconMouseEnter(MouseHelper.GetCursorPositionParam());
 }
 ```
