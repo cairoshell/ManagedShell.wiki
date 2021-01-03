@@ -136,12 +136,14 @@ public override void AfterAppBarPos(bool isSameCoords, NativeMethods.Rect rect)
 #### Customizing Properties
 There are several properties of `AppBarWindow` that can be modified:
 * `bool AllowClose` - Controls whether the window will be allowed to close when told to do so.
-* `NativeMethods.ABEdge AppBarEdge` - Sets the screen edge the AppBar should display on. ⚠ **Note: Only `ABE_TOP` and `ABE_BOTTOM` are currently supported. If changing this outside of the constructor, also call `SetScreenPosition()` afterwards.**
-* `bool EnableAppBar` - Toggles AppBar functionality for the window. When `false`, the window will not reduce the system work area. ⚠ **Note: If changing this outside of the constructor, also call `RegisterAppBar()` or `UnregisterAppBar()` afterwards, depending on the change.**
+* `NativeMethods.ABEdge AppBarEdge` - Sets the screen edge the AppBar should display on. If changing this outside of the constructor, also call `SetScreenPosition()` afterwards. ⚠ **Note: Only `ABE_TOP` and `ABE_BOTTOM` are currently supported.**
+* `bool EnableAppBar` - Toggles AppBar functionality for the window. When `false`, the window will not reduce the system work area. If changing this outside of the constructor, also call `RegisterAppBar()` or `UnregisterAppBar()` afterwards, depending on the change.
 * `bool RequiresScreenEdge` - Controls whether the AppBar should respect the position of other AppBars on the same edge. If `true`, the AppBar will always be placed at the edge, regardless of other AppBars. This should only be set from the constructor.
 
 ## AppBarManager Class
 The AppBar manager keeps track of all AppBars registered by your app. If Windows Explorer is running, your AppBars will automatically be registered with Explorer so that it can manage the system work area. If your app is running as the shell, `AppBarManager` will manage the system work area.
+
+⚠ **Note: While `AppBarManager` keeps track of AppBars created by your app when running as shell, it does not respond to `SHAppBarMessage` sent from other applications.**
 
 ## ExplorerHelper Class
 This singleton class contains several useful functions for managing Windows Explorer while your app is running, such as showing and hiding the Windows taskbar. This can be done by setting the boolean property `ExplorerHelper.HideExplorerTaskbar`.
