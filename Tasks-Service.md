@@ -66,19 +66,19 @@ The tasks service provides window management functionality essential for shell r
 ```C#
 private void DoStuffToWindow(ApplicationWindow window)
 {
-	// Select window
-	window.BringToFront();
-	
-	// Minimize window
-	window.Minimize();
-	
-	// Maximize window
-	window.Maximize();
-	
-	// Restore window
-	window.Restore();
-	
-	// Close window
-	window.Close();
+    // Select window
+    window.BringToFront();
+    
+    // Minimize window
+    window.Minimize();
+    
+    // Maximize window
+    window.Maximize();
+    
+    // Restore window
+    window.Restore();
+    
+    // Close window
+    window.Close();
 }
 ```
