@@ -2,7 +2,7 @@
 
 When your app is running as the system shell, `AppBarManager` automatically sets the system work area based on the `AppBarWindow`(s) you have created. When your app is running alongside Windows Explorer (which is recommended on Windows 10), `AppBarManager` will register your AppBar windows with Explorer, which will set the system work area automatically.
 
-## AppBarWindow Class
+## `AppBarWindow` Class
 The `AppBarWindow` class allows you to create a WPF window that registers itself as an AppBar.
 
 ### Basic Setup
@@ -93,6 +93,8 @@ private void MyAppBar_OnLocationChanged(object? sender, EventArgs e)
 #### `protected override void CustomClosing()`
 `AppBarWindow` prevents AppBars from closing unless the `AllowClose` property is true. Overriding the `CustomClosing` method allows you to perform operations when the AppBar has received a signal to close, such as disposing objects or manipulating `AllowClose`.
 
+Calling `AppBarManager.SignalGracefulShutdown()` when the user chooses to close your app will flip `AllowClose` to `true` for all AppBars.
+
 ```C#
 protected override void CustomClosing()
 {
@@ -130,3 +132,19 @@ public override void AfterAppBarPos(bool isSameCoords, NativeMethods.Rect rect)
     // Do stuff when Explorer tells us where to move our AppBar, such as on display change
 }
 ```
+
+#### Customizing Properties
+There are several properties of `AppBarWindow` that can be modified:
+* `bool AllowClose` - Controls whether the window will be allowed to close when told to do so.
+* `NativeMethods.ABEdge AppBarEdge` - Sets the screen edge the AppBar should display on. ⚠ **Note: Only `ABE_TOP` and `ABE_BOTTOM` are currently supported.**
+* `bool EnableAppBar` - Toggles AppBar functionality for the window. When `false`, the window will not reduce the system work area.
+* `bool RequiresScreenEdge` - Controls whether the AppBar should respect the position of other AppBars on the same edge. If `true`, the AppBar will always be placed at the edge, regardless of other AppBars.
+
+## `AppBarManager` Class
+The AppBar manager keeps track of all AppBars registered by your app. If Windows Explorer is running, your AppBars will automatically be registered with Explorer so that it can manage the system work area. If your app is running as the shell, `AppBarManager` will manage the system work area.
+
+## `ExplorerHelper` Class
+This singleton class contains several useful functions for managing Windows Explorer while your app is running, such as showing and hiding the Windows taskbar. This can be done by setting the boolean property `ExplorerHelper.HideExplorerTaskbar`.
+
+## `FullScreenHelper` Class
+This singleton class watches for any full-screen windows. If one is found, the `FullScreenHelper.FullScreenApps` collection is updated with a `FullScreenApp` object representing the window. You can handle the `FullScreenHelper.FullScreenApps.CollectionChanged` event to perform logic when an app enters or exits full-screen mode.
