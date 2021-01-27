@@ -22,10 +22,8 @@ This example will create an AppBar across the top of the screen. It will automat
 
 #### MyAppBar.xaml.cs
 ```C#
-using System.Windows.Forms;
 using ManagedShell;
 using ManagedShell.AppBar;
-using ManagedShell.Interop;
 
 namespace MyApp
 {
@@ -34,7 +32,7 @@ namespace MyApp
     /// </summary>
     public partial class MyAppBar : AppBarWindow
     {
-        public MyAppBar(ShellManager shellManager, Screen screen, NativeMethods.ABEdge edge, double desiredHeight)
+        public MyAppBar(ShellManager shellManager, AppBarScreen screen, AppBarEdge edge, double desiredHeight)
             : base(shellManager.AppBarManager, shellManager.ExplorerHelper, shellManager.FullScreenHelper, screen, edge, desiredHeight)
         {
             InitializeComponent();
@@ -49,7 +47,7 @@ Now that we have defined our basic AppBar window, we need to display it. This ca
 This will create an AppBar on the primary screen, at the top edge, 30 points in height.
 
 ```C#
-MyAppBar appBar = new MyAppBar(_shellManager, Screen.PrimaryScreen, NativeMethods.ABEdge.ABE_TOP, 30);
+MyAppBar appBar = new MyAppBar(_shellManager, AppBarScreen.FromPrimaryScreen(), AppBarEdge.Top, 30);
 appBar.Show();
 ```
 
@@ -61,7 +59,7 @@ If your shell is running alongside Windows Explorer (which is recommended on Win
 This will cause the Windows taskbar to enter auto-hide mode, and be completely hidden, when the window opens. When the window closes, the Windows taskbar auto-hide setting will be restored to its previous state, and be made visible once again.
 
 ```C#
-public MyAppBar(ShellManager shellManager, Screen screen, NativeMethods.ABEdge edge, double desiredHeight)
+public MyAppBar(ShellManager shellManager, AppBarScreen screen, AppBarEdge edge, double desiredHeight)
     : base(shellManager.AppBarManager, shellManager.ExplorerHelper, shellManager.FullScreenHelper, screen, edge, desiredHeight)
 {
     InitializeComponent();
@@ -136,7 +134,7 @@ public override void AfterAppBarPos(bool isSameCoords, NativeMethods.Rect rect)
 #### Customizing Properties
 There are several properties of `AppBarWindow` that can be modified:
 * `bool AllowClose` - Controls whether the window will be allowed to close when told to do so.
-* `NativeMethods.ABEdge AppBarEdge` - Sets the screen edge the AppBar should display on. If changing this outside of the constructor, also call `SetScreenPosition()` afterwards. ⚠ **Note: Only `ABE_TOP` and `ABE_BOTTOM` are currently supported.**
+* `AppBarEdge AppBarEdge` - Sets the screen edge the AppBar should display on. If changing this outside of the constructor, also call `SetScreenPosition()` afterwards. ⚠ **Note: Only `Top` and `Bottom` are currently supported.**
 * `bool EnableAppBar` - Toggles AppBar functionality for the window. When `false`, the window will not reduce the system work area. If changing this outside of the constructor, also call `RegisterAppBar()` or `UnregisterAppBar()` afterwards, depending on the change.
 * `bool RequiresScreenEdge` - Controls whether the AppBar should respect the position of other AppBars on the same edge. If `true`, the AppBar will always be placed at the edge, regardless of other AppBars. This should only be set from the constructor.
 
