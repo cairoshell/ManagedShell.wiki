@@ -76,18 +76,6 @@ protected override void CustomClosing()
 }
 ```
 
-Users on Windows versions prior to Windows 10 may notice that if your AppBar is on the same screen edge as the hidden Windows taskbar, it will not be displayed in the correct place. To fix this, handle the `LocationChanged` event in your AppBar window, then adjust the window position accordingly. The following example is for a bottom-edge AppBar:
-
-```C#
-private void MyAppBar_OnLocationChanged(object? sender, EventArgs e)
-{
-    // primarily for win7/8, they will set up the appbar correctly but then put it in the wrong place
-    double desiredTop = Screen.Bounds.Bottom / DpiScale - Height;
-
-    if (Top != desiredTop) Top = desiredTop;
-}
-```
-
 #### `protected override void CustomClosing()`
 `AppBarWindow` prevents AppBars from closing unless the `AllowClose` property is true. Overriding the `CustomClosing` method allows you to perform operations when the AppBar has received a signal to close, such as disposing objects or manipulating `AllowClose`.
 
@@ -134,7 +122,7 @@ public override void AfterAppBarPos(bool isSameCoords, NativeMethods.Rect rect)
 #### Customizing Properties
 There are several properties of `AppBarWindow` that can be modified:
 * `bool AllowClose` - Controls whether the window will be allowed to close when told to do so.
-* `AppBarEdge AppBarEdge` - Sets the screen edge the AppBar should display on. If changing this outside of the constructor, also call `SetScreenPosition()` afterwards. ⚠ **Note: Only `Top` and `Bottom` are currently supported.**
+* `AppBarEdge AppBarEdge` - Sets the screen edge the AppBar should display on. If changing this outside of the constructor, also call `SetScreenPosition()` afterwards.
 * `bool EnableAppBar` - Toggles AppBar functionality for the window. When `false`, the window will not reduce the system work area. If changing this outside of the constructor, also call `RegisterAppBar()` or `UnregisterAppBar()` afterwards, depending on the change.
 * `bool RequiresScreenEdge` - Controls whether the AppBar should respect the position of other AppBars on the same edge. If `true`, the AppBar will always be placed at the edge, regardless of other AppBars. This should only be set from the constructor.
 
