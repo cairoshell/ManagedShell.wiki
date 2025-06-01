@@ -1,4 +1,4 @@
-ManagedShell is available on the [NuGet Gallery](https://www.nuget.org/packages/ManagedShell/), multi-targeted to .NET Core 3.1 and .NET Framework 4.7.1.
+ManagedShell is available on the [NuGet Gallery](https://www.nuget.org/packages/ManagedShell/), multi-targeted to .NET 6, .NET Core 3.1, and .NET Framework 4.7.1.
 
 ManagedShell consists of several different namespaces, each delivering specific shell functionality:
 - `ManagedShell` provides the `ShellConfig` and `ShellManager` classes, useful for managing the lifecycle of shell components.
