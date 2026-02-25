@@ -142,7 +142,13 @@ Several mouse events should call corresponding methods on the `NotifyIcon` objec
 private void NotifyIcon_OnMouseUp(object sender, MouseButtonEventArgs e)
 {
     e.Handled = true;
-    notifyIcon.IconMouseClick(e.ChangedButton, MouseHelper.GetCursorPositionParam(), System.Windows.Forms.SystemInformation.DoubleClickTime);
+    notifyIcon.IconMouseUp(e.ChangedButton, MouseHelper.GetCursorPositionParam(), System.Windows.Forms.SystemInformation.DoubleClickTime);
+}
+
+private void NotifyIcon_OnMouseDown(object sender, MouseButtonEventArgs e)
+{
+    e.Handled = true;
+    notifyIcon.IconMouseDown(e.ChangedButton, MouseHelper.GetCursorPositionParam(), System.Windows.Forms.SystemInformation.DoubleClickTime);
 }
 
 private void NotifyIcon_OnMouseLeave(object sender, MouseEventArgs e)
